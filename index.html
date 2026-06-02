@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Гра: Рід слова — Він, Вона, Воно</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fff4e6; --bg2:#ffe3ec; --bg3:#e3f6ff;
+    --vin:#3aa0ff; --vin-d:#1f78d6;
+    --vona:#ff5fa2; --vona-d:#e03c80;
+    --vono:#ffb028; --vono-d:#e8941a;
+    --ink:#3a2e4d; --card:#ffffff;
+    --good:#2ecc71; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Nunito',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, var(--bg2), transparent 45%),
+      radial-gradient(circle at 85% 20%, var(--bg3), transparent 45%),
+      radial-gradient(circle at 50% 95%, #f3e8ff, transparent 50%),
+      var(--bg1);
+    min-height:100%;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px; overflow-x:hidden;
+  }
+  .wrap{width:100%; max-width:520px;}
+
+  .top{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; font-weight:800;}
+  .stars{font-size:1.4rem; letter-spacing:2px;}
+  .progress{font-family:'Baloo 2'; font-size:1.1rem; background:#fff; padding:6px 16px; border-radius:30px; box-shadow:0 4px 0 #f0d9c8;}
+
+  .card{
+    background:var(--card);
+    border-radius:34px;
+    padding:34px 26px 30px;
+    box-shadow:0 18px 40px rgba(120,80,60,.18), inset 0 0 0 4px #fff;
+    text-align:center;
+    position:relative;
+    transition:transform .25s;
+  }
+  .card.shake{animation:shake .45s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(5px)}}
+  .card.pop{animation:pop .4s;}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .label{font-family:'Baloo 2'; font-weight:600; color:#b89; letter-spacing:1px; text-transform:uppercase; font-size:.85rem;}
+  .emoji{font-size:6rem; line-height:1.1; margin:6px 0 2px; filter:drop-shadow(0 8px 10px rgba(0,0,0,.12)); animation:bob 2.4s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .word{font-family:'Baloo 2'; font-weight:800; font-size:3rem; margin-bottom:8px;}
+  .ask{font-weight:700; color:#8a7; font-size:1.15rem; margin-bottom:24px;}
+  .ask b{color:var(--ink);}
+
+  .opts{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;}
+  .opt{
+    border:none; cursor:pointer; font-family:'Baloo 2'; font-weight:700;
+    font-size:1.25rem; color:#fff; padding:18px 6px 16px; border-radius:22px;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    transition:transform .12s, filter .12s; user-select:none;
+  }
+  .opt .ic{font-size:1.7rem;}
+  .opt:active{transform:translateY(4px);}
+  .opt.vin{background:var(--vin); box-shadow:0 6px 0 var(--vin-d);}
+  .opt.vona{background:var(--vona); box-shadow:0 6px 0 var(--vona-d);}
+  .opt.vono{background:var(--vono); box-shadow:0 6px 0 var(--vono-d);}
+  .opt:disabled{cursor:default; opacity:.55;}
+  .opt.right{animation:right .5s; filter:brightness(1.05);}
+  @keyframes right{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .opt.wrong{filter:grayscale(.6) brightness(.9);}
+
+  /* feedback */
+  .feedback{margin-top:18px; border-radius:22px; padding:16px 18px; text-align:left; display:none; font-size:1.05rem; line-height:1.45; animation:rise .35s;}
+  @keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:translateY(0)}}
+  .feedback.show{display:block;}
+  .feedback.ok{background:#e8fbef; border:3px solid var(--good); color:#1c7a44;}
+  .feedback.no{background:#fff0f0; border:3px solid var(--bad); color:#b13b3b;}
+  .feedback .head{font-family:'Baloo 2'; font-weight:800; font-size:1.2rem; display:flex; align-items:center; gap:8px;}
+  .feedback .tip{margin-top:6px;}
+  .feedback .tip span{background:#fff; padding:1px 8px; border-radius:8px; font-weight:800;}
+
+  .next{
+    display:none; margin:18px auto 0; border:none; cursor:pointer;
+    font-family:'Baloo 2'; font-weight:800; font-size:1.2rem; color:#fff;
+    background:linear-gradient(135deg,#7c5cff,#9b6bff); padding:14px 40px;
+    border-radius:30px; box-shadow:0 6px 0 #5a3fd6; transition:transform .12s;
+  }
+  .next:active{transform:translateY(4px);}
+  .next.show{display:block;}
+
+  /* win screen */
+  .win{display:none; text-align:center;}
+  .win.show{display:block; animation:rise .4s;}
+  .win .big{font-size:5rem; animation:bob 2s infinite;}
+  .win h1{font-family:'Baloo 2'; font-size:2.4rem; margin:6px 0;}
+  .win p{font-size:1.2rem; font-weight:700; color:#8a7; margin-bottom:18px;}
+
+  /* confetti */
+  .conf{position:fixed; top:-20px; width:12px; height:12px; border-radius:3px; pointer-events:none; z-index:50;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="game">
+    <div class="top">
+      <div class="stars" id="stars">⭐</div>
+      <div class="progress" id="progress">1 / 12</div>
+    </div>
+
+    <div class="card" id="card">
+      <div class="label">Який рід у цього слова?</div>
+      <div class="emoji" id="emoji">🐱</div>
+      <div class="word" id="word">кіт</div>
+      <div class="ask">Обери: <b>Він</b>, <b>Вона</b> чи <b>Воно</b>?</div>
+
+      <div class="opts">
+        <button class="opt vin"  data-g="vin"><span class="ic">👦</span>Він</button>
+        <button class="opt vona" data-g="vona"><span class="ic">👧</span>Вона</button>
+        <button class="opt vono" data-g="vono"><span class="ic">🌟</span>Воно</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+      <button class="next" id="next">Далі ➜</button>
+    </div>
+  </div>
+
+  <div class="win" id="win">
+    <div class="card">
+      <div class="big">🏆</div>
+      <h1 id="winTitle">Молодець!</h1>
+      <p id="winText"></p>
+      <button class="next show" id="again">Грати ще раз 🔄</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const WORDS = [
+  {w:"кіт",     e:"🐱", g:"vin"},
+  {w:"сонце",   e:"☀️", g:"vono"},
+  {w:"риба",    e:"🐟", g:"vona"},
+  {w:"яблуко",  e:"🍎", g:"vono"},
+  {w:"м'яч",    e:"⚽", g:"vin"},
+  {w:"квітка",  e:"🌸", g:"vona"},
+  {w:"дерево",  e:"🌳", g:"vono"},
+  {w:"ведмідь", e:"🐻", g:"vin"},
+  {w:"книга",   e:"📖", g:"vona"},
+  {w:"молоко",  e:"🥛", g:"vono"},
+  {w:"літак",   e:"✈️", g:"vin"},
+  {w:"машина",  e:"🚗", g:"vona"},
+  {w:"вікно",   e:"🪟", g:"vono"},
+  {w:"гриб",    e:"🍄", g:"vin"},
+  {w:"морква",  e:"🥕", g:"vona"},
+  {w:"яйце",    e:"🥚", g:"vono"},
+  {w:"слон",    e:"🐘", g:"vin"},
+  {w:"полуниця",e:"🍓", g:"vona"},
+  {w:"курча",   e:"🐤", g:"vono"},
+  {w:"банан",   e:"🍌", g:"vin"},
+  {w:"чашка",   e:"☕", g:"vona"},
+  {w:"перо",    e:"🪶", g:"vono"},
+];
+
+const NAMES = {vin:"Він", vona:"Вона", vono:"Воно"};
+const TRICK = {
+  vin:  {word:"мій",  ex:"мій стіл, мій кіт"},
+  vona: {word:"моя",  ex:"моя книга, моя мама"},
+  vono: {word:"моє",  ex:"моє яблуко, моє сонце"},
+};
+const ROUND = 12;
+
+let deck=[], idx=0, score=0, answered=false;
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+const $ = s=>document.querySelector(s);
+const emojiEl=$('#emoji'), wordEl=$('#word'), progEl=$('#progress'),
+      starsEl=$('#stars'), fbEl=$('#feedback'), nextEl=$('#next'),
+      cardEl=$('#card'), gameEl=$('#game'), winEl=$('#win');
+
+function start(){
+  deck=shuffle(WORDS).slice(0,ROUND);
+  idx=0; score=0;
+  gameEl.style.display='block'; winEl.classList.remove('show');
+  render();
+}
+
+function render(){
+  answered=false;
+  const q=deck[idx];
+  emojiEl.textContent=q.e;
+  wordEl.textContent=q.w;
+  progEl.textContent=(idx+1)+' / '+deck.length;
+  starsEl.textContent='⭐'.repeat(score) || '✨';
+  fbEl.className='feedback'; fbEl.innerHTML='';
+  nextEl.classList.remove('show');
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=false; b.classList.remove('right','wrong');
+  });
+}
+
+document.querySelectorAll('.opt').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    if(answered) return;
+    answered=true;
+    const pick=btn.dataset.g;
+    const correct=deck[idx].g;
+    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+
+    if(pick===correct){
+      btn.classList.add('right');
+      score++;
+      starsEl.textContent='⭐'.repeat(score);
+      cardEl.classList.add('pop'); setTimeout(()=>cardEl.classList.remove('pop'),400);
+      confetti();
+      const t=TRICK[correct];
+      fbEl.className='feedback ok show';
+      fbEl.innerHTML=`<div class="head">🎉 Правильно!</div>
+        <div class="tip">Можна сказати <span>${t.word} ${deck[idx].w}</span> — отже це <b>${NAMES[correct]}</b>.</div>`;
+    } else {
+      btn.classList.add('wrong');
+      document.querySelector('.opt.'+correct).classList.add('right');
+      cardEl.classList.add('shake'); setTimeout(()=>cardEl.classList.remove('shake'),450);
+      const t=TRICK[correct];
+      fbEl.className='feedback no show';
+      fbEl.innerHTML=`<div class="head">🤔 Майже!</div>
+        <div class="tip">Правильно — <b>${NAMES[correct]}</b>. Спробуй сказати <span>${t.word} ${deck[idx].w}</span>.
+        Якщо підходить «${t.word}» — то це <b>${NAMES[correct]}</b> (як ${t.ex}).</div>`;
+    }
+    nextEl.textContent = (idx+1<deck.length)?'Далі ➜':'Підсумок 🏁';
+    nextEl.classList.add('show');
+  });
+});
+
+nextEl.addEventListener('click',()=>{
+  if(idx+1<deck.length){ idx++; render(); }
+  else finish();
+});
+
+function finish(){
+  gameEl.style.display='none';
+  winEl.classList.add('show');
+  const t=$('#winTitle'), p=$('#winText');
+  if(score===deck.length){ t.textContent='Ідеально! 🌟'; p.textContent=`Усі ${deck.length} відповідей правильні!`; bigConfetti(); }
+  else if(score>=deck.length*0.7){ t.textContent='Чудово! 👏'; p.textContent=`Ти набрав(ла) ${score} з ${deck.length} зірочок!`; bigConfetti(); }
+  else { t.textContent='Гарна спроба! 💪'; p.textContent=`${score} з ${deck.length}. Спробуй ще — стане легше!`; }
+}
+
+$('#again').addEventListener('click',start);
+
+/* confetti */
+function piece(){
+  const c=document.createElement('div'); c.className='conf';
+  const colors=['#3aa0ff','#ff5fa2','#ffb028','#2ecc71','#7c5cff'];
+  c.style.background=colors[(Math.random()*colors.length)|0];
+  c.style.left=Math.random()*100+'vw';
+  const dur=1.6+Math.random()*1.2;
+  c.style.transition=`transform ${dur}s linear, opacity ${dur}s`;
+  document.body.appendChild(c);
+  requestAnimationFrame(()=>{
+    c.style.transform=`translateY(105vh) rotate(${(Math.random()*720)|0}deg)`;
+    c.style.opacity='0';
+  });
+  setTimeout(()=>c.remove(),dur*1000+100);
+}
+function confetti(){for(let i=0;i<14;i++)setTimeout(piece,i*25);}
+function bigConfetti(){for(let i=0;i<60;i++)setTimeout(piece,i*30);}
+
+start();
+</script>
+</body>
+</html>
